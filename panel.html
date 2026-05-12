@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Control · Mirador Alitas & Burritas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@300;400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="panel.css">
+<link rel="icon" type="image/x-icon" href="./img/logo.png">
+</head>
+<body>
+
+<div id="toast"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <span class="topbar-logo">🍗</span>
+    <div class="topbar-title">
+      <h1>Mirador Alitas &amp; Burritas</h1>
+      <p>Panel de Control · Base de Datos</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-date" id="topbar-date"></span>
+    <a href="index.html" class="topbar-link">← Volver a la Página</a>
+  </div>
+</div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Principal</div>
+    <button class="sidebar-item active" onclick="goPage('dashboard')">
+      <span class="ico">📊</span> Dashboard
+    </button>
+    <button class="sidebar-item" onclick="goPage('nuevo-pedido')">
+      <span class="ico">➕</span> Nuevo Pedido
+    </button>
+    <button class="sidebar-item" onclick="goPage('pedidos')">
+      <span class="ico">📋</span> Pedidos
+      <span class="sidebar-badge" id="badge-pend">0</span>
+    </button>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Análisis</div>
+    <button class="sidebar-item" onclick="goPage('productos')">
+      <span class="ico">🍗</span> Productos
+    </button>
+    <button class="sidebar-item" onclick="goPage('clientes')">
+      <span class="ico">👥</span> Clientes
+    </button>
+    <button class="sidebar-item" onclick="goPage('reportes')">
+      <span class="ico">📈</span> Reportes
+    </button>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">Gestión</div>
+    <button class="sidebar-item" onclick="goPage('inventario')">
+      <span class="ico">📦</span> Inventario
+    </button>
+    <button class="sidebar-item" onclick="goPage('configuracion')">
+      <span class="ico">⚙️</span> Configuración
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ════════════ DASHBOARD ════════════ -->
+  <div class="page active" id="page-dashboard">
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent:var(--fire)">
+        <span class="stat-icon">📋</span>
+        <div class="stat-num" id="d-pedidos-hoy">0</div>
+        <div class="stat-lbl">Pedidos hoy</div>
+        <div class="stat-sub" id="d-pedidos-sub">Cargando...</div>
+      </div>
+      <div class="stat-card" style="--accent:var(--gold)">
+        <span class="stat-icon">💰</span>
+        <div class="stat-num" id="d-ventas-hoy">$0</div>
+        <div class="stat-lbl">Ventas hoy</div>
+        <div class="stat-sub" id="d-ventas-sub">Cargando...</div>
+      </div>
+      <div class="stat-card" style="--accent:#22C55E">
+        <span class="stat-icon">💵</span>
+        <div class="stat-num" id="d-total-mes">$0</div>
+        <div class="stat-lbl">Este mes</div>
+        <div class="stat-sub" id="d-mes-sub">Cargando...</div>
+      </div>
+      <div class="stat-card" style="--accent:#3B82F6">
+        <span class="stat-icon">👥</span>
+        <div class="stat-num" id="d-clientes">0</div>
+        <div class="stat-lbl">Clientes únicos</div>
+        <div class="stat-sub">Total histórico</div>
+      </div>
+      <div class="stat-card" style="--accent:#8B5CF6">
+        <span class="stat-icon">🍗</span>
+        <div class="stat-num" id="d-alitas">0</div>
+        <div class="stat-lbl">Alitas vendidas</div>
+        <div class="stat-sub">Total histórico</div>
+      </div>
+      <div class="stat-card" style="--accent:#EC4899">
+        <span class="stat-icon">🌯</span>
+        <div class="stat-num" id="d-burritas">0</div>
+        <div class="stat-lbl">Burritas</div>
+        <div class="stat-sub">Total histórico</div>
+      </div>
+      <div class="stat-card" style="--accent:#F97316">
+        <span class="stat-icon">🍔</span>
+        <div class="stat-num" id="d-hamburguesas">0</div>
+        <div class="stat-lbl">Hamburguesas</div>
+        <div class="stat-sub">Total histórico</div>
+      </div>
+      <div class="stat-card" style="--accent:var(--gold)">
+        <span class="stat-icon">💳</span>
+        <div class="stat-num" id="d-total-hist">$0</div>
+        <div class="stat-lbl">Total histórico</div>
+        <div class="stat-sub">Todos los pedidos</div>
+      </div>
+    </div>
+
+    <!-- ÚLTIMOS PEDIDOS -->
+    <div class="sec-card">
+      <div class="sec-head">
+        <h3>⏰ Últimos pedidos</h3>
+        <button class="btn btn-sm" onclick="goPage('pedidos')">Ver todos →</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Método</th><th>Estado</th></tr></thead>
+          <tbody id="tbl-dash"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VENTAS POR CATEGORÍA HOY -->
+    <div class="sec-card">
+      <div class="sec-head"><h3>🍗 Ventas por categoría (hoy)</h3></div>
+      <div class="sec-body">
+        <div class="donut-wrap" id="dash-cats"></div>
+      </div>
+    </div>
+
+    <!-- TOP PRODUCTOS HOY -->
+    <div class="sec-card">
+      <div class="sec-head"><h3>🏆 Top productos hoy</h3></div>
+      <div class="sec-body">
+        <div class="chart-wrap" id="dash-chart"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ NUEVO PEDIDO ════════════ -->
+  <div class="page" id="page-nuevo-pedido">
+    <div class="sec-card">
+      <div class="sec-head"><h3>➕ Registrar nuevo pedido</h3></div>
+      <div class="sec-body">
+        <div class="form-grid">
+          <div class="form-group form-full">
+            <label>Nombre del cliente</label>
+            <input type="text" id="np-nombre" placeholder="Ej: María García">
+          </div>
+          <div class="form-group">
+            <label>Teléfono (opcional)</label>
+            <input type="tel" id="np-tel" placeholder="300 000 0000">
+          </div>
+          <div class="form-group">
+            <label>Método de pago</label>
+            <select id="np-pago">
+              <option value="Efectivo">💵 Efectivo</option>
+              <option value="Transferencia Bancolombia">🏦 Transferencia Bancolombia</option>
+              <option value="Nequi">💜 Nequi</option>
+              <option value="WhatsApp / Delivery">📱 WhatsApp / Delivery</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de entrega</label>
+            <select id="np-tipo">
+              <option value="Domicilio">🛵 Domicilio</option>
+              <option value="Para llevar">🥡 Para llevar</option>
+              <option value="En local">🍽️ En local</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin:1rem 0 .4rem;">
+          <div style="font-family:'Oswald',sans-serif;font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;">Seleccionar productos</div>
+
+          <div style="font-family:'Oswald',sans-serif;font-size:.7rem;color:var(--muted);margin-bottom:.4rem;">🍗 COMBOS ALITAS</div>
+          <div class="prod-grid" id="pg-alitas"></div>
+
+          <div style="font-family:'Oswald',sans-serif;font-size:.7rem;color:var(--muted);margin:.8rem 0 .4rem;">🌯 BURRITAS</div>
+          <div class="prod-grid" id="pg-burritas"></div>
+
+          <div style="font-family:'Oswald',sans-serif;font-size:.7rem;color:var(--muted);margin:.8rem 0 .4rem;">🍔 HAMBURGUESAS</div>
+          <div class="prod-grid" id="pg-hamburguesas"></div>
+
+          <div style="font-family:'Oswald',sans-serif;font-size:.7rem;color:var(--muted);margin:.8rem 0 .4rem;">🎉 PA' COMPARTIR</div>
+          <div class="prod-grid" id="pg-compartir"></div>
+        </div>
+
+        <div style="font-family:'Oswald',sans-serif;font-size:.68rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin:.8rem 0 .4rem;">Pedido actual</div>
+        <div class="order-items" id="order-list">
+          <div style="padding:.8rem;text-align:center;color:var(--muted);font-size:.8rem;">Toca un producto para agregarlo</div>
+        </div>
+        <div class="order-total" id="order-total-wrap" style="display:none;">
+          <span class="order-total-lbl">Total del pedido</span>
+          <span class="order-total-val" id="order-total">$0</span>
+        </div>
+
+        <div style="display:flex;gap:.7rem;margin-top:1rem;flex-wrap:wrap;">
+          <button class="btn btn-fire" onclick="guardarPedido()">✅ Guardar pedido</button>
+          <button class="btn" onclick="limpiarForm()">🔄 Limpiar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ PEDIDOS ════════════ -->
+  <div class="page" id="page-pedidos">
+    <div class="sec-card">
+      <div class="sec-head">
+        <h3>📋 Todos los pedidos</h3>
+        <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+          <select id="filtro-fecha" onchange="renderPedidos()" style="background:var(--dark3);border:1px solid var(--border);color:var(--cream);border-radius:6px;padding:.35rem .6rem;font-size:.75rem;">
+            <option value="">Todas las fechas</option>
+            <option value="hoy">Hoy</option>
+            <option value="semana">Esta semana</option>
+            <option value="mes">Este mes</option>
+          </select>
+          <select id="filtro-estado" onchange="renderPedidos()" style="background:var(--dark3);border:1px solid var(--border);color:var(--cream);border-radius:6px;padding:.35rem .6rem;font-size:.75rem;">
+            <option value="">Todos los estados</option>
+            <option value="Pendiente">Pendiente</option>
+            <option value="En proceso">En proceso</option>
+            <option value="Entregado">Entregado</option>
+            <option value="Cancelado">Cancelado</option>
+          </select>
+          <button class="btn btn-danger btn-sm" onclick="confirmarBorrarTodo()">🗑️ Borrar todo</button>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Fecha/Hora</th><th>Cliente</th><th>Productos</th><th>Total</th><th>Pago</th><th>Entrega</th><th>Estado</th><th>Acción</th></tr></thead>
+          <tbody id="tbl-pedidos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ PRODUCTOS ════════════ -->
+  <div class="page" id="page-productos">
+    <div class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
+      <div class="stat-card" style="--accent:#FF4500"><span class="stat-icon">🍗</span><div class="stat-num" id="p-alitas">0</div><div class="stat-lbl">Alitas (combos)</div></div>
+      <div class="stat-card" style="--accent:#EC4899"><span class="stat-icon">🌯</span><div class="stat-num" id="p-burritas">0</div><div class="stat-lbl">Burritas</div></div>
+      <div class="stat-card" style="--accent:#F97316"><span class="stat-icon">🍔</span><div class="stat-num" id="p-hamburguesas">0</div><div class="stat-lbl">Hamburguesas</div></div>
+      <div class="stat-card" style="--accent:#22C55E"><span class="stat-icon">🎉</span><div class="stat-num" id="p-compartir">0</div><div class="stat-lbl">Pa' compartir</div></div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-head"><h3>🏆 Ranking de productos más vendidos</h3></div>
+      <div class="sec-body">
+        <div class="chart-wrap" id="chart-ranking"></div>
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-head"><h3>💰 Ingresos por producto</h3></div>
+      <div class="sec-body">
+        <div class="chart-wrap" id="chart-ingresos"></div>
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-head"><h3>📋 Detalle por producto</h3></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Producto</th><th>Categoría</th><th>Precio</th><th>Unidades vendidas</th><th>Ingresos totales</th><th>% del total</th></tr></thead>
+          <tbody id="tbl-productos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ CLIENTES ════════════ -->
+  <div class="page" id="page-clientes">
+    <div class="sec-card">
+      <div class="sec-head"><h3>👥 Base de clientes</h3></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Cliente</th><th>Teléfono</th><th>Pedidos</th><th>Total gastado</th><th>Ticket promedio</th><th>Último pedido</th><th>Favorito</th></tr></thead>
+          <tbody id="tbl-clientes"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ REPORTES ════════════ -->
+  <div class="page" id="page-reportes">
+    <div class="stats-grid">
+      <div class="stat-card" style="--accent:var(--gold)"><span class="stat-icon">📅</span><div class="stat-num" id="r-semana">$0</div><div class="stat-lbl">Esta semana</div></div>
+      <div class="stat-card" style="--accent:#22C55E"><span class="stat-icon">🗓️</span><div class="stat-num" id="r-mes">$0</div><div class="stat-lbl">Este mes</div></div>
+      <div class="stat-card" style="--accent:#3B82F6"><span class="stat-icon">📊</span><div class="stat-num" id="r-promedio">$0</div><div class="stat-lbl">Ticket promedio</div></div>
+      <div class="stat-card" style="--accent:var(--fire)"><span class="stat-icon">🔥</span><div class="stat-num" id="r-masvendido">—</div><div class="stat-lbl">Más vendido</div></div>
+      <div class="stat-card" style="--accent:#22C55E"><span class="stat-icon">💵</span><div class="stat-num" id="r-efectivo">$0</div><div class="stat-lbl">En efectivo</div></div>
+      <div class="stat-card" style="--accent:#3B82F6"><span class="stat-icon">🏦</span><div class="stat-num" id="r-transfer">$0</div><div class="stat-lbl">Transferencias</div></div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-head"><h3>📅 Historial diario (últimos 30 días)</h3></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Pedidos</th><th>Alitas</th><th>Burritas</th><th>Hamburguesas</th><th>Ventas</th></tr></thead>
+          <tbody id="tbl-diario"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-head"><h3>💳 Ventas por método de pago</h3></div>
+      <div class="sec-body">
+        <div class="chart-wrap" id="chart-pagos"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════════════ INVENTARIO ════════════ -->
+  <div class="page" id="page-inventario">
+    <div id="inv-alertas" style="margin-bottom:1rem;"></div>
+    <div class="sec-card">
+      <div class="sec-head">
+        <h3>📦 Stock de ingredientes</h3>
+        <button class="btn btn-fire btn-sm" onclick="abrirModalInv()">+ Agregar</button>
+      </div>
+      <div class="sec-body" id="inv-lista"></div>
+    </div>
+  </div>
+
+  <!-- ════════════ CONFIGURACIÓN ════════════ -->
+  <div class="page" id="page-configuracion">
+    <div class="sec-card">
+      <div class="sec-head"><h3>⚙️ Datos del negocio</h3></div>
+      <div class="sec-body">
+        <div class="form-grid">
+          <div class="form-group"><label>Nombre del negocio</label><input type="text" id="cfg-nombre" value="Mirador Alitas & Burritas"></div>
+          <div class="form-group"><label>Teléfono / WhatsApp</label><input type="tel" id="cfg-tel" value="313 607 55 20"></div>
+          <div class="form-group"><label>Dirección</label><input type="text" id="cfg-dir" value="Cra. 95 N° 70 GC-90, Robledo Santa María"></div>
+          <div class="form-group"><label>Número de cuenta Bancolombia</label><input type="text" id="cfg-cuenta" value="29898358125"></div>
+        </div>
+        <button class="btn btn-fire" style="margin-top:1rem;" onclick="guardarConfig()">💾 Guardar configuración</button>
+      </div>
+    </div>
+    <div class="sec-card" style="margin-top:1rem;">
+      <div class="sec-head"><h3>🗑️ Zona de peligro</h3></div>
+      <div class="sec-body">
+        <div class="alert alert-warn">⚠️ Las siguientes acciones son permanentes y no se pueden deshacer.</div>
+        <div style="display:flex;gap:.7rem;flex-wrap:wrap;">
+          <button class="btn btn-danger" onclick="confirmarBorrarTodo()">🗑️ Borrar todos los pedidos</button>
+          <button class="btn btn-danger" onclick="exportarDatos()">📤 Exportar datos (JSON)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<!-- MODAL CONFIRMAR BORRAR -->
+<div class="modal-overlay" id="modal-borrar">
+  <div class="modal-box">
+    <h3>⚠️ Confirmar eliminación</h3>
+    <p style="font-size:.85rem;color:var(--muted);line-height:1.6;">Esto borrará <strong style="color:var(--cream);">TODOS</strong> los pedidos, clientes y estadísticas guardadas. Esta acción es <strong style="color:#F87171;">permanente</strong>.</p>
+    <div class="modal-footer">
+      <button class="btn" onclick="cerrarModal('modal-borrar')">Cancelar</button>
+      <button class="btn btn-danger" onclick="borrarTodo()">Sí, borrar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INVENTARIO -->
+<div class="modal-overlay" id="modal-inv">
+  <div class="modal-box">
+    <h3>📦 Agregar ingrediente</h3>
+    <div class="form-grid" style="grid-template-columns:1fr;">
+      <div class="form-group"><label>Nombre del ingrediente</label><input type="text" id="inv-nombre" placeholder="Ej: Alitas de pollo (kg)"></div>
+      <div class="form-group"><label>Stock actual</label><input type="number" id="inv-stock" value="10" min="0"></div>
+      <div class="form-group"><label>Stock mínimo (alerta roja)</label><input type="number" id="inv-min" value="3" min="0"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="cerrarModal('modal-inv')">Cancelar</button>
+      <button class="btn btn-fire" onclick="guardarInv()">Guardar</button>
+    </div>
+  </div>
+</div>
+<script src="js/panel.js">
+
+</script>
+</body>
+</html>
